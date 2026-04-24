@@ -17,20 +17,20 @@ export default function ThankYou() {
 
     // Fetch final score one last time
     const token = localStorage.getItem('token');
-    axios.get(`https://kbc-3-0-csss.onrender.com/participant/${participantId}`, {
-      headers: { Authorization: `Bearer ${token}` }
-    }).then(res => {
-      setScore(res.data.score);
-    }).catch(err => {
-      console.error("Failed to fetch final score", err);
-    });
-    // axios.get(`http://localhost:1557/participant/${participantId}`, {
+    // axios.get(`https://kbc-3-0-csss.onrender.com/participant/${participantId}`, {
     //   headers: { Authorization: `Bearer ${token}` }
     // }).then(res => {
     //   setScore(res.data.score);
     // }).catch(err => {
     //   console.error("Failed to fetch final score", err);
     // });
+    axios.get(`http://localhost:1557/participant/${participantId}`, {
+      headers: { Authorization: `Bearer ${token}` }
+    }).then(res => {
+      setScore(res.data.score);
+    }).catch(err => {
+      console.error("Failed to fetch final score", err);
+    });
   }, [participantId, navigate]);
 
   return (
@@ -59,7 +59,7 @@ export default function ThankYou() {
           Mission Complete
         </h1>
         <p style={{ color: 'var(--text-muted)', fontSize: '1.2rem', marginBottom: '2rem' }}>
-          Thank you for participating in Kaun Banega Coder 3.0
+          Thank you for participating in CodeXcelerate
         </p>
 
         <div style={{ 

@@ -27,13 +27,16 @@ export default function Contest() {
     socket.connect();
 
     // Fetch questions
-    axios.get('https://kbc-3-0-csss.onrender.com/questions').then(res => {
+    
+    // axios.get('https://kbc-3-0-csss.onrender.com/questions').then(res => {
+    //   setQuestions(res.data);
+    // });
+    axios.get('http://localhost:1557/questions').then(res => {
       setQuestions(res.data);
     });
-
     // Fetch participant status to restore session
     const token = localStorage.getItem('token');
-    axios.get(`https://kbc-3-0-csss.onrender.com/participant/${participantId}`, {
+    axios.get(`http://localhost:1557/participant/${participantId}`, {
       headers: { Authorization: `Bearer ${token}` }
     }).then(res => {
       const history = {};
@@ -185,7 +188,7 @@ export default function Contest() {
     <div className="animate-fade-in" style={{ maxWidth: '800px', margin: '2rem auto' }}>
       <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
         <div>
-          <h2 style={{ margin: 0, color: 'var(--primary)' }}>KBC: Round 1</h2>
+          <h2 style={{ margin: 0, color: 'var(--primary)' }}>CodeXcelerate: Round 1</h2>
           <span style={{ color: 'var(--text-muted)' }}>Participant: {participantName}</span>
         </div>
         <div className="neo-panel" style={{ padding: '0.5rem 1rem', display: 'flex', gap: '1rem', alignItems: 'center' }}>

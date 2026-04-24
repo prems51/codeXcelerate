@@ -12,7 +12,8 @@ const Participant = require('./models/Participant');
 dotenv.config();
 
 const JWT_SECRET = process.env.JWT_SECRET || 'fallback_secret';
-const ADMIN_KEY = process.env.Admin_key || 'KBC_ADMIN_DEFAULT';
+const ADMIN_KEY = process.env.Admin_key;
+const CLIENT_URL = "http://localhost:5173";
 
 let currentActiveQuestionIndex = 0; // Global state for common question progression
 let questionStartedAt = Date.now(); // Global timestamp for current question start
@@ -29,7 +30,7 @@ app.use(express.json());
 const server = http.createServer(app);
 const io = new Server(server, {
   cors: {
-    origin: 'https://kbc-3-0-csss.vercel.app', // Added localhost for testing
+    origin: CLIENT_URL, // Added localhost for testing
     // origin: 'http://localhost:5173', // Added localhost for testing
     methods: ['GET', 'POST']
   }
@@ -50,33 +51,33 @@ const questions = [
   id: 'q1',
   title: 'Predict Output',
   type: 'output',
-  code: '#include <stdio.h>\nint main() {\n  printf("%d", 2+3*2);\n  return 0;\n}',
-  options: ['10', '8', '7', '12'],
-  correctAnswer: '8'
+  code: '#include <stdio.h>\nint main() {\n  printf("%d", 3+4*2);\n  return 0;\n}',
+  options: ['14', '11', '10', '8'],
+  correctAnswer: '11'
 },
 {
   id: 'q2',
   title: 'Find the Bug',
   type: 'bug',
-  code: '#include <stdio.h>\nint main() {\n  int a = 5;\n  printf("%f", a);\n  return 0;\n}',
-  options: ['%d', '%c', '%p', '%s'],
-  correctAnswer: '%d'
+  code: '#include <stdio.h>\nint main() {\n  float x = 3.14;\n  printf("%d", x);\n  return 0;\n}',
+  options: ['%f', '%c', '%s', '%p'],
+  correctAnswer: '%f'
 },
 {
   id: 'q3',
   title: 'Concept Check',
   type: 'concept',
-  code: '#include <stdio.h>\nint main() {\n  int a = 5;\n  printf("%d", sizeof(a));\n  return 0;\n}',
-  options: ['2', '4', 'Depends on compiler', '8'],
-  correctAnswer: 'Depends on compiler'
+  code: '#include <stdio.h>\nint main() {\n  char c = \'A\';\n  printf("%d", sizeof(c));\n  return 0;\n}',
+  options: ['2', '4', '1', 'Depends on compiler'],
+  correctAnswer: '1'
 },
 {
   id: 'q4',
   title: 'Predict Output',
   type: 'output',
-  code: '#include <stdio.h>\nint main() {\n  int a = 5;\n  printf("%d", a++);\n  return 0;\n}',
-  options: ['6', '5', 'Error', 'Undefined'],
-  correctAnswer: '5'
+  code: '#include <stdio.h>\nint main() {\n  int a = 10;\n  printf("%d", --a);\n  return 0;\n}',
+  options: ['10', '9', 'Error', 'Undefined'],
+  correctAnswer: '9'
 },
 
 /* ================= MEDIUM LEVEL ================= */
@@ -85,133 +86,179 @@ const questions = [
   id: 'm1',
   title: 'Predict Output',
   type: 'output',
-  code: '#include <stdio.h>\nint main() {\n  printf("%d", printf("Hi"));\n  return 0;\n}',
-  options: ['Hi2', '2Hi', 'Hi', 'Error'],
-  correctAnswer: 'Hi2'
+  code: '#include <stdio.h>\nint main() {\n  printf("%d", printf("OK"));\n  return 0;\n}',
+  options: ['OK2', '2OK', 'OK', 'Error'],
+  correctAnswer: 'OK2'
 },
 {
   id: 'm2',
   title: 'Predict Output',
   type: 'output',
-  code: '#include <stdio.h>\nint main() {\n  int a = 5;\n  printf("%d", ++a);\n  return 0;\n}',
-  options: ['5', '6', 'Error', 'Undefined'],
-  correctAnswer: '6'
+  code: '#include <stdio.h>\nint main() {\n  int b = 8;\n  printf("%d", --b);\n  return 0;\n}',
+  options: ['8', '7', 'Error', 'Undefined'],
+  correctAnswer: '7'
 },
 {
   id: 'm3',
   title: 'Find the Bug',
   type: 'bug',
-  code: '#include <stdio.h>\nint main() {\n  int arr[3] = {1,2,3};\n  printf("%d", arr[3]);\n  return 0;\n}',
-  options: ['Index out of bounds', 'Syntax error', 'No error', 'Logic error'],
+  code: '#include <stdio.h>\nint main() {\n  int arr[4] = {10,20,30,40};\n  printf("%d", arr[4]);\n  return 0;\n}',
+  options: ['Index out of bounds', 'Syntax error', 'No error', 'Type mismatch'],
   correctAnswer: 'Index out of bounds'
 },
 {
   id: 'm4',
   title: 'Concept Check',
   type: 'concept',
-  code: '#include <stdio.h>\nint main() {\n  int x = 5;\n  printf("%d", sizeof(x++));\n  return 0;\n}',
-  options: ['x becomes 6', 'x becomes 5', 'Error', 'Undefined'],
-  correctAnswer: 'x becomes 5'
+  code: '#include <stdio.h>\nint main() {\n  int y = 3;\n  printf("%d", sizeof(y--));\n  return 0;\n}',
+  options: ['y becomes 2', 'y becomes 3', 'Error', 'Undefined'],
+  correctAnswer: 'y becomes 3'
 },
-
 {
   id: 'm5',
   title: 'Predict Output',
   type: 'output',
-  code: '#include <stdio.h>\nint main() {\n  int a = 5;\n  int *p = &a;\n  printf("%d", *p);\n  return 0;\n}',
-  options: ['5', 'Address', 'Garbage', 'Error'],
-  correctAnswer: '5'
+  code: '#include <stdio.h>\nint main() {\n  int b = 20;\n  int *q = &b;\n  printf("%d", *q);\n  return 0;\n}',
+  options: ['20', 'Address of b', 'Garbage', 'Error'],
+  correctAnswer: '20'
 },
 {
   id: 'm6',
   title: 'Predict Output',
   type: 'output',
-  code: '#include <stdio.h>\nint main() {\n  int a = -1;\n  printf("%u", a);\n  return 0;\n}',
-  options: ['-1', '0', 'Large positive number', 'Error'],
+  code: '#include <stdio.h>\nint main() {\n  int a = -5;\n  printf("%u", a);\n  return 0;\n}',
+  options: ['-5', '0', 'Large positive number', 'Error'],
   correctAnswer: 'Large positive number'
 },
 {
   id: 'm7',
   title: 'Predict Output',
   type: 'output',
-  code: '#include <stdio.h>\nint main() {\n  int a = 5;\n  printf("%d", a << 1);\n  return 0;\n}',
-  options: ['10', '5', '2', 'Error'],
-  correctAnswer: '10'
+  code: '#include <stdio.h>\nint main() {\n  int a = 3;\n  printf("%d", a << 2);\n  return 0;\n}',
+  options: ['12', '6', '3', 'Error'],
+  correctAnswer: '12'
 },
 {
-   id: 'm8',
+  id: 'm8',
   title: 'Find the Bug',
   type: 'bug',
-  code: '#include <stdio.h>\nint main() {\n  int *p;\n  printf("%d", *p);\n  return 0;\n}',
-  options: ['Uninitialized pointer', 'Syntax error', 'No error', 'Logic error'],
-  correctAnswer: 'Uninitialized pointer'
+  code: '#include <stdio.h>\nint main() {\n  int *ptr;\n  *ptr = 10;\n  printf("%d", *ptr);\n  return 0;\n}',
+  options: ['Uninitialized pointer dereference', 'Syntax error', 'No error', 'Logic error'],
+  correctAnswer: 'Uninitialized pointer dereference'
 },
-
 {
   id: 'e9',
   title: 'Find the Bug',
   type: 'bug',
-  code: '#include <stdio.h>\nvoid main() {\n  printf("Hello");\n}',
-  options: ['Return type issue', 'Syntax error', 'No error', 'Logic error'],
-  correctAnswer: 'Return type issue'
+  code: '#include <stdio.h>\nvoid main() {\n  printf("World");\n}',
+  options: ['Return type should be int', 'Syntax error', 'No error', 'Missing semicolon'],
+  correctAnswer: 'Return type should be int'
 },
 {
   id: 'cx8',
   title: 'Predict Output',
   type: 'output',
-  code: '#include <stdio.h>\nint main() {\n  int i=5,j=1;\n  for(i=5;i>0;i--){\n    j+=i;\n  }\n  printf("%d",j);\n  return 0;\n}',
-  options: ['16', '15', '11', 'Error'],
-  correctAnswer: '16'
+  code: '#include <stdio.h>\nint main() {\n  int i, j=0;\n  for(i=1; i<=5; i++){\n    j += i;\n  }\n  printf("%d", j);\n  return 0;\n}',
+  options: ['15', '10', '14', 'Error'],
+  correctAnswer: '15'
 },
 {
   id: 'e4',
   title: 'Concept Check',
   type: 'concept',
-  code: '#include <stdio.h>\nint main() {\n  int a;\n  printf("%d", a);\n  return 0;\n}',
-  options: ['0', 'Garbage value', 'Error', '5'],
+  code: '#include <stdio.h>\nint main() {\n  int x;\n  printf("%d", x);\n  return 0;\n}',
+  options: ['0', 'Garbage value', 'Compilation error', '-1'],
   correctAnswer: 'Garbage value'
 },
 {
   id: 'e5',
   title: 'Predict Output',
   type: 'output',
-  code: '#include <stdio.h>\nint main() {\n  printf("%d", 5 * 2);\n  return 0;\n}',
-  options: ['10', '7', '25', '5'],
-  correctAnswer: '10'
+  code: '#include <stdio.h>\nint main() {\n  printf("%d", 6 * 3);\n  return 0;\n}',
+  options: ['18', '9', '63', '6'],
+  correctAnswer: '18'
 },
 {
   id: 'e6',
   title: 'Predict Output',
   type: 'output',
-  code: '#include <stdio.h>\nint main() {\n  int a = 5;\n  printf("%d", a++);\n  return 0;\n}',
-  options: ['6', '5', 'Error', '0'],
-  correctAnswer: '5'
+  code: '#include <stdio.h>\nint main() {\n  int n = 7;\n  printf("%d", n++);\n  return 0;\n}',
+  options: ['8', '7', 'Error', '0'],
+  correctAnswer: '7'
 },
 {
   id: 'e7',
   title: 'Concept Check',
   type: 'concept',
-  code: '#include <stdio.h>\nint main() {\n  printf("%lu", sizeof(int));\n  return 0;\n}',
-  options: ['2', '4', 'Depends on system', '8'],
-  correctAnswer: 'Depends on system'
+  code: '#include <stdio.h>\nint main() {\n  printf("%lu", sizeof(double));\n  return 0;\n}',
+  options: ['4', '8', 'Depends on system', '16'],
+  correctAnswer: '8'
 },
 {
   id: 'e8',
   title: 'Predict Output',
   type: 'output',
-  code: '#include <stdio.h>\nint main() {\n  int a = 10;\n  printf("%d", a - 3);\n  return 0;\n}',
-  options: ['7', '13', '10', '3'],
-  correctAnswer: '7'
+  code: '#include <stdio.h>\nint main() {\n  int a = 15;\n  printf("%d", a % 4);\n  return 0;\n}',
+  options: ['3', '4', '15', '1'],
+  correctAnswer: '3'
 },
 {
   id: 'cx12',
   title: 'Predict Output',
   type: 'output',
-  code: '#include <stdio.h>\nint main() {\n  int a=1,b=2,c=3;\n  a += b *= c -= 1;\n  printf("%d %d %d",a,b,c);\n  return 0;\n}',
-  options: ['5 4 2', '3 2 1', '7 4 2', 'Error'],
-  correctAnswer: '5 4 2'
+  code: '#include <stdio.h>\nint main() {\n  int x=2, y=3, z=4;\n  x += y *= z -= 2;\n  printf("%d %d %d", x, y, z);\n  return 0;\n}',
+  options: ['8 6 2', '5 4 2', '6 6 2', 'Error'],
+  correctAnswer: '8 6 2'
 },
 
+/* ================= NEW EASY ================= */
+
+{
+  id: 'ne1',
+  title: 'Predict Output',
+  type: 'output',
+  code: '#include <stdio.h>\nint main() {\n  int a = 4, b = 9;\n  printf("%d", b / a);\n  return 0;\n}',
+  options: ['2', '2.25', '1', '3'],
+  correctAnswer: '2'
+},
+{
+  id: 'ne2',
+  title: 'Concept Check',
+  type: 'concept',
+  code: '#include <stdio.h>\nint main() {\n  int a = 0;\n  if(a)\n    printf("True");\n  else\n    printf("False");\n  return 0;\n}',
+  options: ['True', 'False', 'Error', 'No output'],
+  correctAnswer: 'False'
+},
+
+/* ================= NEW MEDIUM ================= */
+
+{
+  id: 'nm1',
+  title: 'Predict Output',
+  type: 'output',
+  code: '#include <stdio.h>\nint main() {\n  int a = 5, b = 2;\n  printf("%d", a & b);\n  return 0;\n}',
+  options: ['7', '0', '2', '5'],
+  correctAnswer: '0'
+},
+{
+  id: 'nm2',
+  title: 'Find the Bug',
+  type: 'bug',
+  code: '#include <stdio.h>\nint main() {\n  int i = 0;\n  while(i < 5);\n  {\n    printf("%d ", i);\n    i++;\n  }\n  return 0;\n}',
+  options: ['Infinite loop due to semicolon after while', 'Missing braces', 'No error', 'Logic error in i++'],
+  correctAnswer: 'Infinite loop due to semicolon after while'
+},
+
+/* ================= HARD LEVEL ================= */
+
+{
+  id: 'h1',
+  title: 'Predict Output',
+  type: 'output',
+  code: '#include <stdio.h>\nint f(int n) {\n  return (n <= 1) ? n : f(n-1) + f(n-2);\n}\nint main() {\n  printf("%d", f(6));\n  return 0;\n}',
+  options: ['6', '8', '13', '5'],
+  correctAnswer: '8'
+},
 
 ];
 

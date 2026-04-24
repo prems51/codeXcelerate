@@ -4,6 +4,7 @@ import { io } from 'socket.io-client';
 // export const socket = io('http://localhost:1557', {
 //   autoConnect: false // We will connect manually upon login or loading leaderboard
 // });
-export const socket = io('https://kbc-3-0-csss.onrender.com', {
+const serverURL = "http://localhost:1557"
+export const socket = io(serverURL, {
   autoConnect: false // We will connect manually upon login or loading leaderboard
 });

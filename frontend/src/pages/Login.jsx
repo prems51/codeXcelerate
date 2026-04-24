@@ -14,8 +14,8 @@ export default function Login() {
     if(!teamId || !teamName) return;
     setLoading(true);
     try {
-      const response = await axios.post('https://kbc-3-0-csss.onrender.com/register', { id: teamId, name: teamName });
-      // const response = await axios.post('http://localhost:1557/register', { id: teamId, name: teamName });
+      // const response = await axios.post('https://kbc-3-0-csss.onrender.com/register', { id: teamId, name: teamName });
+      const response = await axios.post('http://localhost:1557/register', { id: teamId, name: teamName });
       const { token } = response.data;
       localStorage.setItem('participantId', teamId);
       localStorage.setItem('participantName', teamName);
@@ -32,7 +32,7 @@ export default function Login() {
       <div className="neo-panel" style={{ padding: '2rem', textAlign: 'center' }}>
         <Terminal size={48} color="var(--primary)" style={{ marginBottom: '1rem' }} />
         <h1 style={{ margin: '0 0 0.5rem 0', color: 'var(--primary)', textTransform: 'uppercase', letterSpacing: '2px' }}>
-          Kaun Banega Coder 3.0
+          CodeXcelerate
         </h1>
         <p style={{ margin: '0 0 2rem 0', color: 'var(--text-muted)' }}>Round 1: Code Chronicles</p>
         

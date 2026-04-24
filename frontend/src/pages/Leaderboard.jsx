@@ -8,12 +8,12 @@ export default function Leaderboard() {
 
   useEffect(() => {
     // Initial fetch
-    axios.get('https://kbc-3-0-csss.onrender.com/leaderboard').then(res => {
-      setLeaders(res.data);
-    });
-    // axios.get('http://localhost:1557/leaderboard').then(res => {
+    // axios.get('https://kbc-3-0-csss.onrender.com/leaderboard').then(res => {
     //   setLeaders(res.data);
     // });
+    axios.get('http://localhost:1557/leaderboard').then(res => {
+      setLeaders(res.data);
+    });
 
     socket.connect();
     socket.on('leaderboard_update', (data) => {
@@ -40,7 +40,7 @@ export default function Leaderboard() {
           Live Leaderboard
         </h1>
         <div style={{ display: 'inline-block', padding: '0.5rem 2rem', border: '1px solid var(--border-color)', borderRadius: '20px', background: 'rgba(0,0,0,0.5)', color: 'var(--secondary)', letterSpacing: '2px' }}>
-          KBC 3.0 • ROUND 1
+          CodeXcelerate • ROUND 1
         </div>
       </header>
 
