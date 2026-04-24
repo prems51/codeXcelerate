@@ -20,9 +20,10 @@ export default function Admin() {
       verifyKey(storedKey);
     }
 
-    const serverURL = "http://localhost:1557"
+    // const serverURL = "http://localhost:1557"
+    const serverURL = "https://codexcelerate-n3xo.onrender.com"
 
-    axios.get('http://localhost:1557/questions').then(res => {
+    axios.get('https://codexcelerate-n3xo.onrender.com/questions').then(res => {
       setQuestions(res.data);
     });
 
@@ -51,7 +52,7 @@ export default function Admin() {
   const verifyKey = async (inputKey) => {
     setLoading(true);
     try {
-      const res = await axios.post('http://localhost:1557/admin/verify', { key: inputKey });
+      const res = await axios.post('https://codexcelerate-n3xo.onrender.com/admin/verify', { key: inputKey });
       if (res.data.success) {
         setIsAdmin(true);
         localStorage.setItem('adminKey', inputKey);
@@ -227,7 +228,7 @@ export default function Admin() {
                 <strong>Note:</strong> Participants will remain on the current question until you push the next one.
               </p>
               <a 
-                href={`http://localhost:1557/admin/export-report?key=${localStorage.getItem('adminKey')}`}
+                href={`https://codexcelerate-n3xo.onrender.com/admin/export-report?key=${localStorage.getItem('adminKey')}`}
                 download
                 className="neo-button"
                 style={{ width: '100%', fontSize: '0.8rem', background: 'var(--primary)', color: '#000', textAlign: 'center', textDecoration: 'none', display: 'block' }}

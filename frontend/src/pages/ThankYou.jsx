@@ -24,7 +24,7 @@ export default function ThankYou() {
     // }).catch(err => {
     //   console.error("Failed to fetch final score", err);
     // });
-    axios.get(`http://localhost:1557/participant/${participantId}`, {
+    axios.get(`https://codexcelerate-n3xo.onrender.com/participant/${participantId}`, {
       headers: { Authorization: `Bearer ${token}` }
     }).then(res => {
       setScore(res.data.score);

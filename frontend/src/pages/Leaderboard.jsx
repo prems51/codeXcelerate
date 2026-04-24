@@ -11,7 +11,7 @@ export default function Leaderboard() {
     // axios.get('https://kbc-3-0-csss.onrender.com/leaderboard').then(res => {
     //   setLeaders(res.data);
     // });
-    axios.get('http://localhost:1557/leaderboard').then(res => {
+    axios.get('https://codexcelerate-n3xo.onrender.com/leaderboard').then(res => {
       setLeaders(res.data);
     });
 

@@ -4,7 +4,7 @@ import { io } from 'socket.io-client';
 // export const socket = io('http://localhost:1557', {
 //   autoConnect: false // We will connect manually upon login or loading leaderboard
 // });
-const serverURL = "http://localhost:1557"
+const serverURL = "https://codexcelerate-n3xo.onrender.com"
 export const socket = io(serverURL, {
   autoConnect: false // We will connect manually upon login or loading leaderboard
 });
