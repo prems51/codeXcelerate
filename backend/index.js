@@ -13,7 +13,8 @@ dotenv.config();
 
 const JWT_SECRET = process.env.JWT_SECRET || 'fallback_secret';
 const ADMIN_KEY = process.env.Admin_key;
-const CLIENT_URL = "http://localhost:5173";
+// const CLIENT_URL = "http://localhost:5173";
+const CLIENT_URL = "https://code-xcelerate.vercel.app/";
 
 let currentActiveQuestionIndex = 0; // Global state for common question progression
 let questionStartedAt = Date.now(); // Global timestamp for current question start
